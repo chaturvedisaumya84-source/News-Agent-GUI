@@ -43,10 +43,10 @@ def get_summarization_chain():
 
 # --- Sidebar for API Key ---
 # A sidebar is a neat place to put configuration options
-st.sidebar.title("Configuration")
-st.sidebar.markdown("Enter your Groq API Key to enable the agent.")
+# st.sidebar.title("Configuration")
+# st.sidebar.markdown("Enter your Groq API Key to enable the agent.")
 # The `type="password"` hides the key as the user types it
-groq_api_key = st.sidebar.text_input("Groq API Key", type="password")
+# groq_api_key = st.sidebar.text_input("Groq API Key", type="password")
 
 # --- Main App Interface ---
 st.title("📰 Personal News Digest Agent")
@@ -56,25 +56,22 @@ st.markdown("Enter a topic below and the agent will search for recent news and p
 topic_input = st.text_input("What topic are you interested in today?", placeholder="e.g., 'Tata Motors' or 'latest AI developments'")
 
 # This creates a button to run the agent
+# REPLACE your old button logic with this new version
 if st.button("Get News Digest"):
-    if not groq_api_key:
-        st.warning("Please enter your Groq API Key in the sidebar to continue.", icon="🔑")
+    # The app now checks for the secret, not user input.
+    if 'GROQ_API_KEY' not in st.secrets:
+        st.error("API Key is not configured for this app.")
+        st.stop() # Stop the app if the key is missing
     elif not topic_input:
         st.warning("Please enter a topic to search for.", icon="📝")
     else:
-        # If we have a key and a topic, we can run the agent
-        os.environ["GROQ_API_KEY"] = groq_api_key
-        
-        # This shows a nice "spinner" message while the agent is working
+        # The app securely sets the API key from the secrets you saved online.
+        os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
+
         with st.spinner(f"🔍 Searching for news about '{topic_input}' and summarizing..."):
             try:
-                # Get our cached chain
                 chain = get_summarization_chain()
-                
-                # Run the chain with the user's topic
                 summary = chain.invoke(topic_input)
-                
-                # Display the result
                 st.success("Summary Complete!")
                 st.markdown("---")
                 st.markdown(summary)
